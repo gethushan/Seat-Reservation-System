@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(INTERN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  reservations Reservation[]
+}
+
+model Seat {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  seatNumber String
+  location   String
+  status     SeatStatus @default(AVAILABLE)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  // Relations
+  reservations Reservation[]
+}
+
+model Reservation {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  internId String   @db.ObjectId
+  seatId   String   @db.ObjectId
+  date     DateTime
+  timeSlot String
+  status   ReservationStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  intern User @relation(fields: [internId], references: [id], onDelete: Cascade)
+  seat   Seat @relation(fields: [seatId], references: [id], onDelete: Cascade)
+}
+
+enum UserRole {
+  INTERN
+  ADMIN
+}
+
+enum SeatStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CANCELLED
+}
